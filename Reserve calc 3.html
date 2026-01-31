@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Rest Period Calculator</title>
+    <style>
+        body { font-family: Arial, sans-serif; max-width: 420px; margin: 0 auto; padding: 20px; }
+        label { display: block; margin-top: 10px; }
+        input { width: 100%; padding: 8px; margin-bottom: 10px; box-sizing: border-box; }
+        button { width: 100%; padding: 12px; background-color: #4CAF50; color: white; border: none; cursor: pointer; font-size: 16px; }
+        #result { margin-top: 20px; padding: 15px; background: #f0f8ff; border: 1px solid #add8e6; border-radius: 5px; }
+        .note { background: #fff3cd; padding: 10px; border-radius: 5px; margin: 15px 0; font-size: 0.95em; }
+    </style>
+</head>
+<body>
+    <h1>Rest Period Calculator</h1>
+    <p>Enter start and end dates/times for your rest period. Times in military hhmm format (e.g., 2200).</p>
+    
+    <div class="note">
+        <strong>iPhone/iOS users:</strong> The date picker shows dates as MM/DD/YYYY, but the app uses YYYY-MM-DD format internally. The calculation works correctly — you'll see the YYYY-MM-DD format in the result below.
+    </div>
+
+    <form id="restForm" onsubmit="calculateRest(); return false;">
+        <label for="startDate">Start Date:</label>
+        <input type="date" id="startDate" required>
+
+        <label for="startTime">Start Time (hhmm):</label>
+        <input type="text" id="startTime" placeholder="e.g. 2200" pattern="^(0[0-9]|1[0-9]|2[0-3])[0-5][0-9]$" required>
+
+        <label for="endDate">End Date:</label>
+        <input type="date" id="endDate" required>
+
+        <label for="endTime">End Time (hhmm):</label>
+        <input type="text" id="endTime" placeholder="e.g. 0600" pattern="^(0[0-9]|1[0-9]|2[0-3])[0-5][0-9]$" required>
+
+        <button type="submit">Calculate Rest Duration</button>
+    </form>
+
+    <div id="result"></div>
+
+    <script>
+        function calculateRest() {
+            try {
+                const startDateStr = document.getElementById('startDate').value;
+                const startTimeStr = document.getElementById('startTime').value;
+                const endDateStr = document.getElementById('endDate').value;
+                const endTimeStr = document.getElementById('endTime').value;
+
+                if (!startDateStr || !startTimeStr || !endDateStr || !endTimeStr) {
+                    alert('Please fill in all fields.');
+                    return;
+                }
+
+                const startDate = new Date(`${startDateStr}T${startTimeStr.substring(0,2)}:${startTimeStr.substring(2,4)}:00`);
+                const endDate = new Date(`${endDateStr}T${endTimeStr.substring(0,2)}:${endTimeStr.substring(2,4)}:00`);
+
+                if (isNaN(startDate.getTime()) || isNaN(endDate.getTime())) {
+                    alert('Invalid date or time.');
+                    return;
+                }
+
+                if (endDate <= startDate) {
+                    alert('End time must be after start time.');
+                    return;
+                }
+
+                const diffMs = endDate - startDate;
+                const diffHours = Math.floor(diffMs / (1000 * 60 * 60));
+                const diffMins = Math.floor((diffMs % (1000 * 60 * 60)) / (1000 * 60));
+
+                const startDisplay = `${startDateStr} ${startTimeStr.substring(0,2)}:${startTimeStr.substring(2,4)}`;
+                const endDisplay = `${endDateStr} ${endTimeStr.substring(0,2)}:${endTimeStr.substring(2,4)}`;
+
+                document.getElementById('result').innerHTML = `
+                    <strong>Rest duration: ${diffHours} hours and ${diffMins} minutes.</strong><br><br>
+                    <small>From ${startDisplay} to ${endDisplay}</small>
+                `;
+            } catch (error) {
+                alert('Error: ' + error.message);
+            }
+        }
+    </script>
+</body>
+</html>
